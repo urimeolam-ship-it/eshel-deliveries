@@ -50,7 +50,9 @@ async function page(event) {
 }
 self.addEventListener('fetch', event => {
   const { request } = event
-  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return
+  const url = new URL(request.url)
+  // The site asking the server whether a newer version was published: never answered from the saved copy.
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.searchParams.has('version-check')) return
   if (request.mode === 'navigate') event.respondWith(page(event))
   // File names change with every version, so a saved file is never outdated.
   else event.respondWith(caches.match(request, ANY).then(saved => saved ?? fresh(request)))
