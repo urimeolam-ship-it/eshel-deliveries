@@ -1,0 +1,1 @@
+var e=new URL(`zxing_reader-xXr49bmf.wasm`,import.meta.url).href;export{e as default};
