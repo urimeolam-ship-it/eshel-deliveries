@@ -1,6 +1,9 @@
 // Keeps the last version of the site itself on the phone, so it opens without reception.
 // Customer data and photos come from another address and are never stored here.
 const CACHE = 'site'
+// The map is large and changes rarely, so it is kept apart and stays when the site itself is replaced.
+const MAP = 'map'
+const mapEdition = address => /\/map\/[^/]+\//.exec(new URL(address).pathname)?.[0]
 const NETWORK_WAIT = 4000
 // Some hosts answer with "Vary: Origin", and the page asks for its files with an Origin header that the saved copy lacks.
 const ANY = { ignoreVary: true }
@@ -35,7 +38,14 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 
 async function fresh(request) {
   const response = await fetch(request)
-  if (response.ok) await (await caches.open(CACHE)).put(request, response.clone())
+  if (!response.ok) return response
+  const edition = mapEdition(request.url)
+  try {
+    const cache = await caches.open(edition ? MAP : CACHE)
+    await cache.put(request, response.clone())
+    // A new edition of the map has its own folder, and takes the place of the old one.
+    if (edition) for (const old of await cache.keys()) if (mapEdition(old.url) !== edition) await cache.delete(old)
+  } catch { /* no room on the phone: the file itself did arrive */ }
   return response
 }
 async function page(event) {
