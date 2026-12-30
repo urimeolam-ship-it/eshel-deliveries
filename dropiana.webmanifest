@@ -1,6 +1,6 @@
 {
   "name": "Dropiana", "short_name": "Dropiana", "lang": "he", "dir": "rtl", "start_url": "./", "scope": "./", "display": "standalone",
-  "background_color": "#faf9f5", "theme_color": "#faf9f5",
+  "background_color": "#f4f7f5", "theme_color": "#f4f7f5",
   "icons": [
     { "src": "dropiana.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "dropiana-192.png", "sizes": "192x192", "type": "image/png" },
